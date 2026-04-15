@@ -12,32 +12,67 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 
 from pathlib import Path
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
+# BASE_DIR is the root of the project folder.
+# All other paths (templates, database, static files) are built relative to it.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
+# ─────────────────────────────────────────────────────────────
+# Security Settings
+# SECRET_KEY is used to sign cookies and sessions — must be kept
+# secret in production and never committed to a public repository.
+# DEBUG=True shows detailed error pages — must be False in production.
+# ALLOWED_HOSTS restricts which domain names can serve this app —
+# leave empty for local development, set to your domain in production.
+# ─────────────────────────────────────────────────────────────
 
-# SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = 'django-insecure-%fyu$k1ld(nsizx%vjr(^(0rmjm+$ptyz_lp&umwikb_ew#*oj'
 
-# SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
 ALLOWED_HOSTS = []
 
 
-# Application definition
+# ─────────────────────────────────────────────────────────────
+# Installed Apps
+# Django only knows about apps listed here.
+# The built-in apps provide: admin panel, user authentication,
+# database content types, sessions, flash messages, and static files.
+# 'crm' is our custom app containing the models and views.
+# ─────────────────────────────────────────────────────────────
 
 INSTALLED_APPS = [
-    'django.contrib.admin',
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
-    'django.contrib.sessions',
-    'django.contrib.messages',
-    'django.contrib.staticfiles',
+    'django.contrib.admin',        # /admin/ panel
+    'django.contrib.auth',         # User model and login/logout
+    'django.contrib.contenttypes', # required by admin and permissions
+    'django.contrib.sessions',     # stores session data in the database
+    'django.contrib.messages',     # one-time flash messages (success/error banners)
+    'django.contrib.staticfiles',  # serves CSS/JS/images during development
+    'crm',                         # our Sales CRM application
 ]
+
+
+# ─────────────────────────────────────────────────────────────
+# Authentication Redirects
+# After a successful login, send the user to the dashboard.
+# After logout, send them back to the login page.
+# LOGIN_URL is where LoginRequiredMixin redirects unauthenticated users.
+# ─────────────────────────────────────────────────────────────
+
+LOGIN_REDIRECT_URL  = '/'
+LOGOUT_REDIRECT_URL = '/login/'
+LOGIN_URL           = '/login/'
+
+
+# ─────────────────────────────────────────────────────────────
+# Middleware
+# Middleware runs on every request and response, in order.
+# Key ones for this project:
+#   SessionMiddleware   — loads/saves the user's session from the database
+#   CsrfViewMiddleware  — validates the CSRF token on every POST form
+#   AuthenticationMiddleware — attaches request.user to every request
+#   MessageMiddleware   — enables the messages framework for flash alerts
+# ─────────────────────────────────────────────────────────────
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -49,7 +84,19 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
+# The root URL configuration — Django starts routing here
 ROOT_URLCONF = 'MiniCRM.urls'
+
+
+# ─────────────────────────────────────────────────────────────
+# Templates
+# APP_DIRS=True tells Django to look for templates inside each
+# app's templates/ folder automatically (e.g. crm/templates/).
+# context_processors inject variables into every template:
+#   request    — gives templates access to request.user, request.path, etc.
+#   auth       — gives templates access to {{ user }} and {{ perms }}
+#   messages   — gives templates access to the flash messages list
+# ─────────────────────────────────────────────────────────────
 
 TEMPLATES = [
     {
@@ -70,8 +117,12 @@ TEMPLATES = [
 WSGI_APPLICATION = 'MiniCRM.wsgi.application'
 
 
+# ─────────────────────────────────────────────────────────────
 # Database
-# https://docs.djangoproject.com/en/5.1/ref/settings/#databases
+# SQLite is used here — a single file (db.sqlite3) that requires
+# no server setup. Fine for development and small deployments.
+# For production with multiple users, switch to PostgreSQL.
+# ─────────────────────────────────────────────────────────────
 
 DATABASES = {
     'default': {
@@ -81,43 +132,37 @@ DATABASES = {
 }
 
 
-# Password validation
-# https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
+# ─────────────────────────────────────────────────────────────
+# Password Validation
+# These validators run when a user sets or changes their password.
+# They prevent weak passwords like '123456' or passwords that
+# match the username — important for account security.
+# ─────────────────────────────────────────────────────────────
 
 AUTH_PASSWORD_VALIDATORS = [
-    {
-        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
-    },
+    {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
 
 
-# Internationalization
-# https://docs.djangoproject.com/en/5.1/topics/i18n/
+# ─────────────────────────────────────────────────────────────
+# Internationalisation
+# USE_TZ=True stores all datetimes in UTC in the database.
+# This is the recommended setting to avoid timezone bugs.
+# ─────────────────────────────────────────────────────────────
 
 LANGUAGE_CODE = 'en-us'
-
-TIME_ZONE = 'UTC'
-
-USE_I18N = True
-
-USE_TZ = True
+TIME_ZONE     = 'UTC'
+USE_I18N      = True
+USE_TZ        = True
 
 
 # Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/5.1/howto/static-files/
-
+# STATIC_URL is the URL prefix for static files in templates ({% static 'file.css' %})
 STATIC_URL = 'static/'
 
-# Default primary key field type
-# https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
-
+# DEFAULT_AUTO_FIELD sets the default primary key type for all models.
+# BigAutoField uses a 64-bit integer — avoids running out of IDs in large tables.
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
