@@ -1,0 +1,72 @@
+{% extends 'crm/base.html' %}
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <div class="page-title">Customers</div>
+        <div class="page-sub">Manage your customer contacts</div>
+    </div>
+    <a href="/customers/create/" class="btn btn-primary">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+        </svg>
+        Add Customer
+    </a>
+</div>
+
+<div class="card">
+    <form method="get" class="filter-bar">
+        <input type="text" name="q" placeholder="Search by name or email" value="{{ request.GET.q }}">
+        <button type="submit" class="btn btn-primary btn-sm">Search</button>
+        {% if request.GET.q %}
+        <a href="/customers/" class="btn btn-secondary btn-sm">Clear</a>
+        {% endif %}
+    </form>
+
+    {% if customers %}
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Company</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for customer in customers %}
+            <tr>
+                <td>
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <div style="width:32px;height:32px;border-radius:50%;background:#ede9fe;color:#7c3aed;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;">
+                            {{ customer.name|slice:":1"|upper }}
+                        </div>
+                        <a href="/customers/{{ customer.pk }}/">{{ customer.name }}</a>
+                    </div>
+                </td>
+                <td style="color:#64748b;">{{ customer.email }}</td>
+                <td style="color:#64748b;">{{ customer.phone|default:"—" }}</td>
+                <td style="color:#64748b;">{{ customer.company|default:"—" }}</td>
+                <td>
+                    <div style="display:flex;gap:6px;">
+                        <a href="/customers/{{ customer.pk }}/edit/"   class="btn btn-warning btn-sm">Edit</a>
+                        <a href="/customers/{{ customer.pk }}/delete/" class="btn btn-danger  btn-sm">Delete</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+        </svg>
+        No customers found.
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

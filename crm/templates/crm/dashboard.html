@@ -1,0 +1,215 @@
+{% extends 'crm/base.html' %}
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <div class="page-title">Dashboard</div>
+        <div class="page-sub">Welcome back, {{ request.user.username }}</div>
+    </div>
+</div>
+
+<!-- ── System Introduction ── -->
+<div style="background:linear-gradient(135deg,#1e1b4b 0%,#312e81 50%,#4338ca 100%);border-radius:14px;padding:32px 36px;margin-bottom:26px;display:flex;align-items:center;gap:32px;overflow:hidden;position:relative;">
+
+    <!-- background decoration -->
+    <div style="position:absolute;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.04);top:-80px;right:120px;pointer-events:none;"></div>
+    <div style="position:absolute;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.04);bottom:-60px;right:40px;pointer-events:none;"></div>
+
+    <!-- icon -->
+    <div style="width:72px;height:72px;border-radius:18px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <svg width="36" height="36" fill="none" viewBox="0 0 24 24" stroke="white" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+    </div>
+
+    <!-- text -->
+    <div style="flex:1;position:relative;z-index:1;">
+        <div style="font-size:20px;font-weight:700;color:white;margin-bottom:12px;letter-spacing:-.3px;">
+            Mini CRM — Sales Management System
+        </div>
+
+        <!-- 4 feature blocks in a 2x2 grid -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+
+            <div style="display:flex;align-items:flex-start;gap:10px;">
+                <div style="width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="#a5b4fc" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <div style="font-size:12px;font-weight:600;color:white;">Customers</div>
+                    <div style="font-size:11px;color:#a5b4fc;margin-top:1px;">Store contacts & companies</div>
+                </div>
+            </div>
+
+            <div style="display:flex;align-items:flex-start;gap:10px;">
+                <div style="width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="#a5b4fc" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                    </svg>
+                </div>
+                <div>
+                    <div style="font-size:12px;font-weight:600;color:white;">Lead Pipeline</div>
+                    <div style="font-size:11px;color:#a5b4fc;margin-top:1px;">New → Contacted → Qualified → Won</div>
+                </div>
+            </div>
+
+            <div style="display:flex;align-items:flex-start;gap:10px;">
+                <div style="width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="#a5b4fc" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                    </svg>
+                </div>
+                <div>
+                    <div style="font-size:12px;font-weight:600;color:white;">Activity Log</div>
+                    <div style="font-size:11px;color:#a5b4fc;margin-top:1px;">Calls, emails, meetings & notes</div>
+                </div>
+            </div>
+
+            <div style="display:flex;align-items:flex-start;gap:10px;">
+                <div style="width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="#a5b4fc" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                </div>
+                <div>
+                    <div style="font-size:12px;font-weight:600;color:white;">Role-Based Access</div>
+                    <div style="font-size:11px;color:#a5b4fc;margin-top:1px;">Reps see their leads · Admins see all</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- quick links -->
+    <div style="display:flex;flex-direction:column;gap:10px;flex-shrink:0;position:relative;z-index:1;">
+        <a href="/customers/create/" style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.15);color:white;text-decoration:none;padding:10px 16px;border-radius:9px;font-size:13px;font-weight:500;transition:background .15s;"
+           onmouseover="this.style.background='rgba(255,255,255,.25)'" onmouseout="this.style.background='rgba(255,255,255,.15)'">
+            <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+            </svg>
+            Add Customer
+        </a>
+        <a href="/leads/create/" style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.15);color:white;text-decoration:none;padding:10px 16px;border-radius:9px;font-size:13px;font-weight:500;transition:background .15s;"
+           onmouseover="this.style.background='rgba(255,255,255,.25)'" onmouseout="this.style.background='rgba(255,255,255,.15)'">
+            <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            </svg>
+            Add Lead
+        </a>
+        <a href="/leads/" style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.15);color:white;text-decoration:none;padding:10px 16px;border-radius:9px;font-size:13px;font-weight:500;transition:background .15s;"
+           onmouseover="this.style.background='rgba(255,255,255,.25)'" onmouseout="this.style.background='rgba(255,255,255,.15)'">
+            <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/>
+            </svg>
+            View All Leads
+        </a>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon si-violet">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+        </div>
+        <div>
+            <div class="stat-number">{{ total_customers }}</div>
+            <div class="stat-label">Total Customers</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon si-blue">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+            </svg>
+        </div>
+        <div>
+            <div class="stat-number">{{ total_leads }}</div>
+            <div class="stat-label">Total Leads</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon si-green">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+        </div>
+        <div>
+            <div class="stat-number">{{ won_leads }}</div>
+            <div class="stat-label">Won Leads</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon si-red">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+        </div>
+        <div>
+            <div class="stat-number">{{ lost_leads }}</div>
+            <div class="stat-label">Lost Leads</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="section-head">
+        <div class="section-title">Recent Activities</div>
+    </div>
+
+    {% if recent_activities %}
+    <table>
+        <thead>
+            <tr>
+                <th>Type</th>
+                <th>Description</th>
+                <th>Lead</th>
+                <th>Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for activity in recent_activities %}
+            <tr>
+                <td>
+                    <span class="chip chip-{{ activity.activity_type }}">
+                        {{ activity.get_activity_type_display }}
+                    </span>
+                </td>
+                <td>{{ activity.description|truncatechars:60 }}</td>
+                <td><a href="/leads/{{ activity.lead.pk }}/">{{ activity.lead.title }}</a></td>
+                <td style="color:#64748b;">{{ activity.date|date:"d M Y, H:i" }}</td>
+                <td>
+                    {% if activity.completed %}
+                        <span class="badge badge-won">Done</span>
+                    {% else %}
+                        <span class="badge badge-new">Pending</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+        </svg>
+        No activities yet. Start by creating a lead.
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

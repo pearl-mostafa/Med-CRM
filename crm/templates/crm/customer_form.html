@@ -1,0 +1,38 @@
+{% extends 'crm/base.html' %}
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <div class="page-title">{{ title }}</div>
+        <div class="page-sub">Fill in the customer details below</div>
+    </div>
+    <a href="/customers/" class="btn btn-secondary">Cancel</a>
+</div>
+
+<div class="card" style="max-width:640px;">
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-grid">
+            {% for field in form %}
+            <div class="form-group {% if field.name == 'company' or forloop.last %}full{% endif %}">
+                <label>{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <div class="form-error">{{ field.errors|join:", " }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        <div style="display:flex;gap:10px;margin-top:8px;">
+            <button type="submit" class="btn btn-primary">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                </svg>
+                Save Customer
+            </button>
+            <a href="/customers/" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini CRM</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --sidebar-bg:    #0f172a;
+            --sidebar-hover: #1e293b;
+            --accent:        #6366f1;
+            --accent-h:      #4f46e5;
+            --success:       #10b981;
+            --warning:       #f59e0b;
+            --danger:        #ef4444;
+            --bg:            #f1f5f9;
+            --card:          #ffffff;
+            --text:          #0f172a;
+            --muted:         #64748b;
+            --border:        #e2e8f0;
+            --sw:            240px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ── Sidebar ───────────────────────────────── */
+        .sidebar {
+            width: var(--sw);
+            background: var(--sidebar-bg);
+            min-height: 100vh;
+            position: fixed;
+            left: 0; top: 0; bottom: 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+        }
+
+        .sb-logo {
+            padding: 22px 20px 18px;
+            border-bottom: 1px solid #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sb-logo-icon {
+            width: 34px; height: 34px;
+            background: var(--accent);
+            border-radius: 9px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .sb-logo-icon svg { width: 18px; height: 18px; color: white; }
+
+        .sb-logo-text  { font-size: 16px; font-weight: 700; color: #f8fafc; letter-spacing: -.3px; }
+        .sb-logo-sub   { font-size: 10px; color: #475569; margin-top: 1px; text-transform: uppercase; letter-spacing: 1px; }
+
+        .sb-nav { flex: 1; padding: 14px 0; overflow-y: auto; }
+
+        .sb-section {
+            font-size: 10px; font-weight: 600; color: #475569;
+            text-transform: uppercase; letter-spacing: 1.5px;
+            padding: 12px 20px 4px;
+        }
+
+        .nav-item {
+            display: flex; align-items: center; gap: 11px;
+            padding: 9px 12px; margin: 2px 10px;
+            border-radius: 8px;
+            color: #94a3b8; text-decoration: none;
+            font-size: 13.5px; font-weight: 500;
+            transition: background .15s, color .15s;
+        }
+
+        .nav-item svg { width: 17px; height: 17px; flex-shrink: 0; }
+        .nav-item:hover { background: var(--sidebar-hover); color: #e2e8f0; }
+        .nav-item.active { background: var(--accent); color: #fff; }
+        .nav-item.active svg { color: #fff; }
+
+        .sb-footer {
+            padding: 14px 16px 18px;
+            border-top: 1px solid #1e293b;
+        }
+
+        .user-row {
+            display: flex; align-items: center; gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .user-avatar {
+            width: 34px; height: 34px; border-radius: 50%;
+            background: var(--accent);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px; font-weight: 700; color: #fff;
+            flex-shrink: 0;
+        }
+
+        .user-name { font-size: 13px; font-weight: 600; color: #f1f5f9; }
+        .user-role { font-size: 11px; color: #64748b; margin-top: 1px; }
+
+        .logout-btn {
+            display: flex; align-items: center; gap: 8px;
+            width: 100%; padding: 8px 12px;
+            background: #1e293b; border: none; border-radius: 8px;
+            color: #94a3b8; font-size: 13px; font-weight: 500;
+            cursor: pointer; font-family: 'Inter', sans-serif;
+            transition: background .15s, color .15s;
+        }
+
+        .logout-btn svg { width: 15px; height: 15px; }
+        .logout-btn:hover { background: var(--danger); color: #fff; }
+
+        /* ── Main ──────────────────────────────────── */
+        .main {
+            margin-left: var(--sw);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .content { padding: 32px 36px; flex: 1; }
+
+        /* ── Page header ───────────────────────────── */
+        .page-header {
+            display: flex; align-items: center;
+            justify-content: space-between;
+            margin-bottom: 26px;
+        }
+
+        .page-title { font-size: 22px; font-weight: 700; color: var(--text); }
+        .page-sub   { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+        /* ── Cards ─────────────────────────────────── */
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+            border: 1px solid var(--border);
+            margin-bottom: 22px;
+        }
+
+        .card-title {
+            font-size: 15px; font-weight: 600;
+            color: var(--text); margin-bottom: 18px;
+        }
+
+        /* ── Stat cards ────────────────────────────── */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 26px;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 22px 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 3px rgba(0,0,0,.05);
+            display: flex; align-items: center; gap: 16px;
+        }
+
+        .stat-icon {
+            width: 48px; height: 48px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .stat-icon svg { width: 22px; height: 22px; }
+        .si-violet { background: #ede9fe; color: #7c3aed; }
+        .si-blue   { background: #dbeafe; color: #1d4ed8; }
+        .si-green  { background: #d1fae5; color: #059669; }
+        .si-red    { background: #fee2e2; color: #dc2626; }
+
+        .stat-number { font-size: 28px; font-weight: 700; color: var(--text); line-height: 1; }
+        .stat-label  { font-size: 12px; font-weight: 500; color: var(--muted); margin-top: 5px; }
+
+        /* ── Table ─────────────────────────────────── */
+        table { width: 100%; border-collapse: collapse; }
+
+        thead th {
+            background: #f8fafc;
+            padding: 9px 14px;
+            text-align: left;
+            font-size: 11px; font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase; letter-spacing: .6px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tbody td {
+            padding: 12px 14px;
+            font-size: 13.5px;
+            border-bottom: 1px solid #f1f5f9;
+            color: var(--text);
+        }
+
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover { background: #f8fafc; }
+
+        td a { color: var(--accent); font-weight: 500; text-decoration: none; }
+        td a:hover { text-decoration: underline; }
+
+        /* ── Badges ────────────────────────────────── */
+        .badge {
+            display: inline-flex; align-items: center;
+            padding: 3px 10px; border-radius: 20px;
+            font-size: 11.5px; font-weight: 600;
+        }
+
+        .badge-new       { background: #ede9fe; color: #6d28d9; }
+        .badge-contacted { background: #fef3c7; color: #92400e; }
+        .badge-qualified { background: #dbeafe; color: #1d4ed8; }
+        .badge-won       { background: #d1fae5; color: #065f46; }
+        .badge-lost      { background: #fee2e2; color: #991b1b; }
+
+        /* ── Buttons ───────────────────────────────── */
+        .btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 8px 16px; border-radius: 8px;
+            font-size: 13px; font-weight: 500;
+            cursor: pointer; border: none;
+            text-decoration: none;
+            transition: opacity .15s, background .15s;
+            white-space: nowrap;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn svg { width: 14px; height: 14px; }
+
+        .btn-primary   { background: var(--accent); color: #fff; }
+        .btn-primary:hover   { background: var(--accent-h); }
+        .btn-success   { background: var(--success); color: #fff; }
+        .btn-success:hover   { background: #059669; }
+        .btn-warning   { background: var(--warning); color: #fff; }
+        .btn-warning:hover   { background: #d97706; }
+        .btn-danger    { background: var(--danger); color: #fff; }
+        .btn-danger:hover    { background: #dc2626; }
+        .btn-secondary { background: #f1f5f9; color: #475569; border: 1px solid var(--border); }
+        .btn-secondary:hover { background: #e2e8f0; }
+        .btn-sm { padding: 5px 11px; font-size: 12px; }
+
+        /* ── Forms ─────────────────────────────────── */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        .form-group { margin-bottom: 18px; }
+        .form-group.full { grid-column: 1 / -1; }
+
+        label, .form-label {
+            display: block; font-size: 13px; font-weight: 500;
+            color: var(--text); margin-bottom: 6px;
+        }
+
+        input[type="text"], input[type="email"], input[type="password"],
+        input[type="number"], select, textarea {
+            width: 100%; padding: 9px 12px;
+            border: 1px solid var(--border); border-radius: 8px;
+            font-size: 13.5px; color: var(--text);
+            background: #fff; font-family: 'Inter', sans-serif;
+            transition: border-color .15s, box-shadow .15s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(99,102,241,.12);
+        }
+
+        textarea { resize: vertical; min-height: 90px; }
+
+        .form-error { color: var(--danger); font-size: 12px; margin-top: 4px; }
+
+        /* ── Alerts ────────────────────────────────── */
+        .messages { margin-bottom: 22px; }
+
+        .alert {
+            padding: 11px 16px; border-radius: 8px;
+            margin-bottom: 8px; font-size: 13.5px;
+            display: flex; align-items: center; gap: 9px;
+        }
+
+        .alert svg { width: 16px; height: 16px; flex-shrink: 0; }
+        .alert-success { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+        .alert-error   { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+        /* ── Filter bar ────────────────────────────── */
+        .filter-bar {
+            display: flex; gap: 10px; margin-bottom: 20px;
+            flex-wrap: wrap; align-items: center;
+        }
+
+        .filter-bar select, .filter-bar input[type="text"] {
+            padding: 7px 11px; border: 1px solid var(--border);
+            border-radius: 8px; font-size: 13px;
+            color: var(--text); width: auto;
+        }
+
+        /* ── Activity type chip ────────────────────── */
+        .chip {
+            display: inline-flex; align-items: center;
+            padding: 2px 8px; border-radius: 6px;
+            font-size: 11.5px; font-weight: 600;
+        }
+
+        .chip-call    { background: #dbeafe; color: #1d4ed8; }
+        .chip-email   { background: #fce7f3; color: #9d174d; }
+        .chip-meeting { background: #d1fae5; color: #065f46; }
+        .chip-note    { background: #fef3c7; color: #92400e; }
+
+        /* ── Empty state ───────────────────────────── */
+        .empty {
+            text-align: center; padding: 48px 20px;
+            color: var(--muted); font-size: 14px;
+        }
+
+        .empty svg { width: 40px; height: 40px; margin: 0 auto 12px; display: block; opacity: .35; }
+
+        /* ── Delete confirm ────────────────────────── */
+        .confirm-box {
+            max-width: 480px; margin: 60px auto 0;
+        }
+
+        .confirm-icon {
+            width: 56px; height: 56px; border-radius: 50%;
+            background: #fee2e2; display: flex;
+            align-items: center; justify-content: center;
+            margin: 0 auto 18px;
+        }
+
+        .confirm-icon svg { width: 26px; height: 26px; color: var(--danger); }
+
+        /* ── Detail info grid ──────────────────────── */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .info-item label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 4px; }
+        .info-item .val  { font-size: 14px; color: var(--text); font-weight: 500; }
+
+        /* ── Section divider ───────────────────────── */
+        .section-head {
+            display: flex; align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .section-title { font-size: 15px; font-weight: 600; color: var(--text); }
+
+        /* ── Status transition buttons ─────────────── */
+        .transition-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    </style>
+</head>
+<body>
+{% with url_name=request.resolver_match.url_name|default:"" %}
+
+<!-- ── Sidebar ── -->
+<aside class="sidebar">
+
+    <div class="sb-logo">
+        <div class="sb-logo-icon">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+            </svg>
+        </div>
+        <div>
+            <div class="sb-logo-text">Mini CRM</div>
+            <div class="sb-logo-sub">Sales Platform</div>
+        </div>
+    </div>
+
+    <nav class="sb-nav">
+        <div class="sb-section">Navigation</div>
+
+        <a href="/" class="nav-item {% if url_name == "dashboard" %}active{% endif %}">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+            </svg>
+            Dashboard
+        </a>
+
+        <a href="/customers/" class="nav-item {% if 'customer' in url_name %}active{% endif %}">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            Customers
+        </a>
+
+        <a href="/leads/" class="nav-item {% if 'lead' in url_name or 'activity' in url_name %}active{% endif %}">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+            </svg>
+            Leads
+        </a>
+    </nav>
+
+    <div class="sb-footer">
+        {% if user.is_authenticated %}
+        <div class="user-row">
+            <div class="user-avatar">{{ user.username|slice:":1"|upper }}</div>
+            <div>
+                <div class="user-name">{{ user.username }}</div>
+                <div class="user-role">{% if user.is_superuser %}Administrator{% else %}Sales Rep{% endif %}</div>
+            </div>
+        </div>
+        <form method="post" action="/logout/">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                </svg>
+                Sign Out
+            </button>
+        </form>
+        {% else %}
+        <a href="/login/" class="logout-btn" style="text-decoration:none;">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
+            </svg>
+            Sign In
+        </a>
+        {% endif %}
+    </div>
+</aside>
+
+<!-- ── Main ── -->
+<main class="main">
+    <div class="content">
+
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="alert {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">
+                {% if message.tags == 'error' %}
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                {% else %}
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                {% endif %}
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </div>
+</main>
+
+{% endwith %}
+</body>
+</html>

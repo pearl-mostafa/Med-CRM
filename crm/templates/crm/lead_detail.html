@@ -1,0 +1,187 @@
+{% extends 'crm/base.html' %}
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <div class="page-title">{{ lead.title }}</div>
+        <div class="page-sub">Lead detail &amp; activity log</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+        <a href="/leads/{{ lead.pk }}/edit/"   class="btn btn-warning">Edit</a>
+        <a href="/leads/{{ lead.pk }}/delete/" class="btn btn-danger">Delete</a>
+        <a href="/leads/"                      class="btn btn-secondary">Back</a>
+    </div>
+</div>
+
+<!-- Info + Status side by side -->
+<div style="display:grid;grid-template-columns:1fr 320px;gap:20px;margin-bottom:20px;">
+
+    <!-- Lead details -->
+    <div class="card" style="margin-bottom:0;">
+        <div class="card-title">Lead Information</div>
+        <div class="info-grid">
+            <div class="info-item">
+                <label>Customer</label>
+                <div class="val">
+                    <a href="/customers/{{ lead.customer.pk }}/" style="color:#6366f1;">{{ lead.customer.name }}</a>
+                </div>
+            </div>
+            <div class="info-item">
+                <label>Assigned To</label>
+                <div class="val">
+                    {% if lead.assigned_to %}
+                    <div style="display:flex;align-items:center;gap:7px;">
+                        <div style="width:26px;height:26px;border-radius:50%;background:#ede9fe;color:#7c3aed;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">
+                            {{ lead.assigned_to.username|slice:":1"|upper }}
+                        </div>
+                        {{ lead.assigned_to.username }}
+                    </div>
+                    {% else %}Unassigned{% endif %}
+                </div>
+            </div>
+            <div class="info-item">
+                <label>Status</label>
+                <div class="val"><span class="badge badge-{{ lead.status }}">{{ lead.get_status_display }}</span></div>
+            </div>
+            <div class="info-item">
+                <label>Priority</label>
+                <div class="val" style="display:flex;align-items:center;gap:5px;">
+                    {% for i in "12345" %}
+                        <div style="width:9px;height:9px;border-radius:50%;background:{% if forloop.counter <= lead.priority %}#6366f1{% else %}#e2e8f0{% endif %};"></div>
+                    {% endfor %}
+                    <span style="color:#64748b;font-size:12px;margin-left:4px;">{{ lead.priority }}/5</span>
+                </div>
+            </div>
+            <div class="info-item">
+                <label>Created</label>
+                <div class="val" style="color:#64748b;">{{ lead.created_at|date:"d M Y, H:i" }}</div>
+            </div>
+            <div class="info-item">
+                <label>Last Updated</label>
+                <div class="val" style="color:#64748b;">{{ lead.updated_at|date:"d M Y, H:i" }}</div>
+            </div>
+        </div>
+        {% if lead.description %}
+        <div style="margin-top:18px;padding-top:18px;border-top:1px solid #f1f5f9;">
+            <div style="font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;">Description</div>
+            <p style="font-size:14px;color:#374151;line-height:1.6;">{{ lead.description }}</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Status transitions -->
+    <div>
+        {% if valid_transitions %}
+        <div class="card" style="margin-bottom:0;">
+            <div class="card-title">Change Status</div>
+            <p style="font-size:12px;color:#64748b;margin-bottom:14px;">Move this lead to the next stage</p>
+            <div class="transition-row">
+                {% for status in valid_transitions %}
+                <form method="post" action="/leads/{{ lead.pk }}/status/{{ status }}/" style="flex:1;">
+                    {% csrf_token %}
+                    <button type="submit" style="width:100%;" class="btn {% if status == 'lost' %}btn-danger{% elif status == 'won' %}btn-success{% else %}btn-primary{% endif %}">
+                        {% if status == 'won' %}
+                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        {% elif status == 'lost' %}
+                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        {% else %}
+                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        {% endif %}
+                        {{ status|title }}
+                    </button>
+                </form>
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <div class="card" style="margin-bottom:0;text-align:center;">
+            <div style="font-size:28px;margin-bottom:8px;">
+                {% if lead.status == 'won' %}🏆{% else %}🔒{% endif %}
+            </div>
+            <div style="font-size:14px;font-weight:600;color:#0f172a;margin-bottom:4px;">
+                {% if lead.status == 'won' %}Deal Won!{% else %}Lead Closed{% endif %}
+            </div>
+            <div style="font-size:12px;color:#64748b;">No further transitions available.</div>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+
+<!-- Activities -->
+<div class="card">
+    <div class="section-head">
+        <div class="section-title">Activities</div>
+        <span style="font-size:12px;color:#64748b;">{{ lead.activities.count }} total</span>
+    </div>
+
+    <!-- Add activity form -->
+    <form method="post" action="/leads/{{ lead.pk }}/activities/create/"
+          style="display:flex;gap:10px;align-items:flex-end;padding:16px;background:#f8fafc;border-radius:10px;margin-bottom:20px;border:1px solid #e2e8f0;">
+        {% csrf_token %}
+        <div style="min-width:140px;">
+            <label style="font-size:12px;">Type</label>
+            {{ activity_form.activity_type }}
+        </div>
+        <div style="flex:1;">
+            <label style="font-size:12px;">Description</label>
+            {{ activity_form.description }}
+        </div>
+        <button type="submit" class="btn btn-success" style="flex-shrink:0;">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            </svg>
+            Add
+        </button>
+    </form>
+
+    {% if lead.activities.all %}
+    <table>
+        <thead>
+            <tr>
+                <th>Type</th>
+                <th>Description</th>
+                <th>By</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for activity in lead.activities.all %}
+            <tr>
+                <td><span class="chip chip-{{ activity.activity_type }}">{{ activity.get_activity_type_display }}</span></td>
+                <td style="max-width:300px;">{{ activity.description }}</td>
+                <td style="color:#64748b;font-size:12px;">{{ activity.created_by.username|default:"—" }}</td>
+                <td style="color:#64748b;font-size:12px;">{{ activity.date|date:"d M Y, H:i" }}</td>
+                <td>
+                    {% if activity.completed %}
+                        <span class="badge badge-won">Done</span>
+                    {% else %}
+                        <span class="badge badge-new">Pending</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if not activity.completed %}
+                    <form method="post" action="/activities/{{ activity.pk }}/complete/">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-success btn-sm">Mark Done</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty">No activities logged yet.</div>
+    {% endif %}
+</div>
+
+{% endblock %}
