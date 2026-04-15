@@ -203,10 +203,17 @@ pip install -r requirements.txt
 python manage.py migrate
 ```
 
-### 5. Create a superuser (admin account)
+### 5. Seed demo data (recommended)
 ```bash
-python manage.py createsuperuser
+python manage.py seed
 ```
+This creates 3 login accounts, 5 customers, 5 leads, and 5 activities so you can explore the app immediately.
+
+| Account | Password | Role |
+|---|---|---|
+| admin | admin123 | Superuser — sees all leads |
+| mostafa | pass1234 | Sales rep — sees own leads |
+| sara | pass1234 | Sales rep — sees own leads |
 
 ### 6. Run the development server
 ```bash
