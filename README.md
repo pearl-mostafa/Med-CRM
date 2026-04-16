@@ -178,8 +178,8 @@ Med-CRM/
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/pearl-mostafa/Med-CRM.git
-cd Med-CRM
+git clone https://github.com/pearl-mostafa/MiniCRM.git
+cd MiniCRM
 ```
 
 ### 2. Create and activate a virtual environment
