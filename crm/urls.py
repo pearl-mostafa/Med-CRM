@@ -13,7 +13,7 @@ urlpatterns = [
 
     # ── Dashboard ──────────────────────────────────────────────
     # The root URL ('/') shows the stats dashboard after login.
-    path('', views.DashboardView.as_view(), name='dashboard'),
+    path('dashboard/', views.DashboardView.as_view(), name='dashboard'),
 
     # ── Customer URLs ──────────────────────────────────────────
     # Standard CRUD: list → detail → create → edit → delete

@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.urls import path, include
 from django.contrib.auth import views as auth_views
+from django.views.generic import RedirectView
 from crm.views_auth import RegisterView
 
 # ─────────────────────────────────────────────────────────────
@@ -11,6 +12,9 @@ from crm.views_auth import RegisterView
 # ─────────────────────────────────────────────────────────────
 
 urlpatterns = [
+
+    # Root URL — redirect to login page
+    path('', RedirectView.as_view(url='/login/')),
 
     # Django's built-in admin panel — available at /admin/
     path('admin/', admin.site.urls),

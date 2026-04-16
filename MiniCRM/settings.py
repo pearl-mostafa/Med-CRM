@@ -59,7 +59,7 @@ INSTALLED_APPS = [
 # LOGIN_URL is where LoginRequiredMixin redirects unauthenticated users.
 # ─────────────────────────────────────────────────────────────
 
-LOGIN_REDIRECT_URL  = '/'
+LOGIN_REDIRECT_URL  = '/dashboard/'
 LOGOUT_REDIRECT_URL = '/login/'
 LOGIN_URL           = '/login/'
 
